@@ -10,7 +10,7 @@ pipeline:
     ci:
       codebase:
         connectorRef: Demo_code
-        repoName: Dem_ci
+        repoName: Test-app-repo
         build: <+input>
   stages:
     - stage:
