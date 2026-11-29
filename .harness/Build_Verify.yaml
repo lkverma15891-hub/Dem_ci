@@ -47,18 +47,33 @@ pipeline:
                         branch: main
               - step:
                   type: Run
+                  name: Lint
+                  identifier: code_lint
+                  spec:
+                    command: |-
+                      set -euo pipefail
+                      echo "Running lint check..."
+                      if [ -f "Dem_ci/devops-automation/scripts/lint.py" ]; then
+                        python3 Dem_ci/devops-automation/scripts/lint.py
+                      elif [ -f "devops-automation/scripts/lint.py" ]; then
+                        python3 devops-automation/scripts/lint.py
+                      else
+                        echo "lint.py not found in devops-automation/scripts/; skipping."
+                      fi
+              - step:
+                  type: Run
                   name: Secret Scan
                   identifier: secret_scan
                   spec:
                     command: |-
-                      set -e
+                      set -euo pipefail
                       echo "Scanning for exposed secrets..."
-                      if [ -f "devops-automation/scripts/secret_scan.py" ]; then
-                        python3 devops-automation/scripts/secret_scan.py || true
-                      elif [ -f "Dem_ci/devops-automation/scripts/secret_scan.py" ]; then
-                        python3 Dem_ci/devops-automation/scripts/secret_scan.py || true
+                      if [ -f "Dem_ci/devops-automation/scripts/secret_scan.py" ]; then
+                        python3 Dem_ci/devops-automation/scripts/secret_scan.py
+                      elif [ -f "devops-automation/scripts/secret_scan.py" ]; then
+                        python3 devops-automation/scripts/secret_scan.py
                       else
-                        echo "secret_scan.py not found in devops-automation/scripts/; skipping missing scan script."
+                        echo "secret_scan.py not found; skipping."
                       fi
               - step:
                   type: Run
@@ -66,6 +81,7 @@ pipeline:
                   identifier: dependencies
                   spec:
                     command: |-
+                      set -euo pipefail
                       echo "Resolving dependencies from JFrog Artifactory..."
                       mvn dependency:resolve -B
               - step:
@@ -74,6 +90,13 @@ pipeline:
                   identifier: build
                   spec:
                     command: |-
+                      set -euo pipefail
+                      echo "=== Checking Java & javac version ==="
+                      java -version
+                      javac -version
+                      echo "=== Checking /usr/lib/jvm (if present) ==="
+                      ls -la /usr/lib/jvm 2>/dev/null || echo "No /usr/lib/jvm directory"
+
                       echo "Building application..."
                       mvn clean package -DskipTests -B
                       echo "Build complete:"
@@ -101,5 +124,6 @@ pipeline:
                   identifier: tests
                   spec:
                     command: |-
+                      set -euo pipefail
                       echo "Running unit tests..."
                       mvn test -B
