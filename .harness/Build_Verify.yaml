@@ -85,6 +85,8 @@ pipeline:
                     shell: Bash
                     command: |-
                       set -eu
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH="$JAVA_HOME/bin:$PATH"
                       echo "Resolving dependencies from JFrog Artifactory..."
                       mvn dependency:resolve -B
               - step:
@@ -95,11 +97,11 @@ pipeline:
                     shell: Bash
                     command: |-
                       set -eu
-                      echo "=== Checking Java & javac version ==="
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH="$JAVA_HOME/bin:$PATH"
+                      echo "=== Using JDK ==="
                       java -version
                       javac -version
-                      echo "=== Checking /usr/lib/jvm (if present) ==="
-                      ls -la /usr/lib/jvm 2>/dev/null || echo "No /usr/lib/jvm directory"
 
                       echo "Building application..."
                       mvn clean package -DskipTests -B
@@ -130,5 +132,7 @@ pipeline:
                     shell: Bash
                     command: |-
                       set -eu
+                      export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+                      export PATH="$JAVA_HOME/bin:$PATH"
                       echo "Running unit tests..."
                       mvn test -B
