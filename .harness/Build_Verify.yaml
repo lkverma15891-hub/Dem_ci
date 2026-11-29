@@ -35,6 +35,17 @@ pipeline:
           execution:
             steps:
               - step:
+                  type: GitClone
+                  name: Lint
+                  identifier: Lint
+                  spec:
+                    connectorRef: Demo_code
+                    repoName: Dem_ci
+                    build:
+                      type: branch
+                      spec:
+                        branch: main
+              - step:
                   type: Run
                   name: Secret Scan
                   identifier: secret_scan
