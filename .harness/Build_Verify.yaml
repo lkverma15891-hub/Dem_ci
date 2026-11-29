@@ -50,8 +50,9 @@ pipeline:
                   name: Lint
                   identifier: code_lint
                   spec:
+                    shell: Bash
                     command: |-
-                      set -euo pipefail
+                      set -eu
                       echo "Running lint check..."
                       if [ -f "Dem_ci/devops-automation/scripts/lint.py" ]; then
                         python3 Dem_ci/devops-automation/scripts/lint.py
@@ -65,8 +66,9 @@ pipeline:
                   name: Secret Scan
                   identifier: secret_scan
                   spec:
+                    shell: Bash
                     command: |-
-                      set -euo pipefail
+                      set -eu
                       echo "Scanning for exposed secrets..."
                       if [ -f "Dem_ci/devops-automation/scripts/secret_scan.py" ]; then
                         python3 Dem_ci/devops-automation/scripts/secret_scan.py
@@ -80,8 +82,9 @@ pipeline:
                   name: Install Dependencies
                   identifier: dependencies
                   spec:
+                    shell: Bash
                     command: |-
-                      set -euo pipefail
+                      set -eu
                       echo "Resolving dependencies from JFrog Artifactory..."
                       mvn dependency:resolve -B
               - step:
@@ -89,8 +92,9 @@ pipeline:
                   name: Build
                   identifier: build
                   spec:
+                    shell: Bash
                     command: |-
-                      set -euo pipefail
+                      set -eu
                       echo "=== Checking Java & javac version ==="
                       java -version
                       javac -version
@@ -123,7 +127,8 @@ pipeline:
                   name: Unit Tests
                   identifier: tests
                   spec:
+                    shell: Bash
                     command: |-
-                      set -euo pipefail
+                      set -eu
                       echo "Running unit tests..."
                       mvn test -B
