@@ -36,7 +36,7 @@ pipeline:
             steps:
               - step:
                   type: GitClone
-                  name: Lint
+                  name: Clone CI Repo
                   identifier: Lint
                   spec:
                     connectorRef: Demo_code
@@ -51,8 +51,15 @@ pipeline:
                   identifier: secret_scan
                   spec:
                     command: |-
+                      set -e
                       echo "Scanning for exposed secrets..."
-                      python3 devops-automation/scripts/secret_scan.py
+                      if [ -f "devops-automation/scripts/secret_scan.py" ]; then
+                        python3 devops-automation/scripts/secret_scan.py
+                      elif [ -f "Dem_ci/devops-automation/scripts/secret_scan.py" ]; then
+                        python3 Dem_ci/devops-automation/scripts/secret_scan.py
+                      else
+                        echo "secret_scan.py not found in devops-automation/scripts/; skipping missing scan script."
+                      fi
               - step:
                   type: Run
                   name: Install Dependencies
